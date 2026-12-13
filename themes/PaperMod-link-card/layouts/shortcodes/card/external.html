@@ -1,0 +1,31 @@
+{{- $url := .Get 0 -}}
+{{- $data := dict }}
+{{- $cardsPath := "external-cards/cards.yaml" }}
+{{- with .Page.Resources.Get $cardsPath }}
+{{-   with . | transform.Unmarshal }}
+{{-     $data = . }}
+{{-   end }}
+{{- else }}
+{{-   errorf "[link-card] Unable to get resource %q" $cardsPath }}
+{{- end }}
+{{- range where $data "url" $url }}
+{{-   $title := .title -}}
+{{-   $domain := .domain -}}
+{{-   $imgsrc := .imgsrc -}}
+{{-   $imgalt := .imgalt -}}
+<a class="externalcardlink" href="{{ $url | safeURL }}" target="_blank" rel="noopener noreferrer">
+  <div class="externalcard" >
+    {{- if $imgsrc -}}
+    <img src="{{ $imgsrc }}" alt="{{ $imgalt }}" />
+    {{- end -}}
+    <div class="card-meta">
+      <div class="card-title" title="{{ $title }}">{{ $title | truncate 100 }}</div>
+      <div class="card-domain">{{ $domain }}</div>
+    </div>
+  </div>
+</a>
+{{- else }}
+{{-   errorf "[link-card] No cached data for:" $url }}
+{{- end }}
+
+

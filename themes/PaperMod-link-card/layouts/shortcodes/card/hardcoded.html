@@ -1,0 +1,17 @@
+{{- $url := .Get "url" -}}
+{{- $parsedURL := $url -}}
+{{- $title := .Get "title" -}}
+{{- $domain := .Get "domain" -}}
+{{- $imgsrc := .Get "imgsrc" -}}
+{{- $imgalt := .Get "imgalt" -}}
+<a class="externalcardlink" href="{{ $url | safeURL }}" target="_blank" rel="noopener noreferrer">
+  <div class="externalcard" >
+    {{- if $imgsrc -}}
+    <img src="{{ $imgsrc }}" alt="{{ $imgalt }}" />
+    {{- end -}}
+    <div class="card-meta">
+      <div class="card-title" title="{{ $title }}">{{ $title | truncate 100 }}</div>
+      <div class="card-domain">{{ $domain }}</div>
+    </div>
+  </div>
+</a>

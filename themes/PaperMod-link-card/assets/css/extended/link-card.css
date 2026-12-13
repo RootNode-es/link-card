@@ -1,0 +1,56 @@
+.md-content a.externalcardlink, .md-content a.cardlink {
+  width: 100%;
+  text-decoration: none;
+  display: block;
+  box-shadow: none;
+  margin: 0px auto;
+}
+
+.md-content .externalcard, .md-content .card {
+  border-radius: var(--radius);
+  background-color: var(--code-block-bg);
+
+  margin: 10px 20px 20px 20px;
+}
+
+.md-content .externalcard:hover, .md-content .card:hover {
+  background-color: var(--code-bg);
+}
+
+.md-content .card cover-image {
+
+}
+
+.md-content .externalcard img, .md-content .card img {
+  margin: 0px;
+  max-width: 30%;
+  min-height: 120px;
+  display: inline-block;
+  vertical-align: top;
+  object-fit: cover;
+}
+
+.md-content .externalcard .card-meta, .md-content .card .card-meta {
+  padding: 20px;
+  font-size: smaller;
+  display: inline-block;
+  max-width: 70%;
+  vertical-align: top;
+}
+
+.md-content .externalcard .card-meta .card-title, .md-content .card .card-meta .card-title {
+  font-weight: bold;
+}
+
+@media (max-width: 720px) {
+  .md-content .externalcard img, .md-content .card img {
+    min-width: 100%;
+    max-height: 250px;
+    display: block;
+  }
+
+  .md-content .externalcard .card-meta, .md-content .card .card-meta {
+    display: block;
+    max-width: 100%;
+  }
+}

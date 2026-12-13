@@ -1,0 +1,16 @@
+{{- with .Page.GetPage (.Get 0) -}}
+{{-   $alt := (.Params.cover.alt | default .Params.cover.caption | plainify) -}}
+{{-   $pageBundleCover := (.Resources.ByType "image").GetMatch (printf "*%s*" (.Params.cover.image)) -}}
+{{-   $globalResourcesCover := (resources.ByType "image").GetMatch (printf "*%s*" (.Params.cover.image)) -}}
+{{-   $cover := (or $pageBundleCover $globalResourcesCover) -}}
+{{-   $imgdl := $cover.Permalink -}}
+<a class="cardlink" href="{{ .Permalink }}" target="_blank" >
+  <div class="card" >
+    <img loading="lazy" src="{{ $imgdl }}" alt="{{ $alt }}">
+    <div class="card-meta">
+      <div class="card-title" title="{{ .Title }}">{{ .Title | truncate 100 }}</div>
+      <div class="card-domain">{{ site.Title }}</div>
+    </div>
+  </div>
+</a>
+{{- end -}}
