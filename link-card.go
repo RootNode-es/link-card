@@ -17,6 +17,11 @@ import (
     "go.yaml.in/yaml/v4"
 )
 
+type CardSection struct {
+    Title   string  `yaml:title,omitempty`
+    Cards   []Card  `yaml:cards`
+}
+
 type Card struct {
     Title   string  `yaml:title,omitempty`
     URL     string  `yaml:url`
@@ -27,7 +32,7 @@ type Card struct {
 
 
 const Name = "link-card"
-const Version = "v0.0.1"
+const Version = "v0.0.2"
 const Dirname = "external-cards"
 const CardsFilename = "cards.yaml"
 
@@ -265,36 +270,47 @@ func DownloadImage(imageURL string, basedir string, imageFilename string) (err e
 
 func SaveCard(cardsFilename string, card Card) (err error) {
     // Read the existing cards
-    cards, err_cards := ReadCards(cardsFilename)
+    sections, err_cards := ReadCards(cardsFilename)
     if err_cards != nil {
         return errors.New("Error reading the cards file")
     }
 
     exists := false
-    cardIndex := -1
-    for index, itemCard := range cards {
-        if itemCard.URL == card.URL {
-            exists = true
-            cardIndex = index
+    for _, itemSection := range sections {
+        cardIndex := -1
+        for index, itemCard := range itemSection.Cards {
+            if itemCard.URL == card.URL {
+                exists = true
+                cardIndex = index
+								break
+            }
+        }
+        if exists {
+            itemSection.Cards[cardIndex] = card
         }
     }
 
-    if exists {
-        cards[cardIndex] = card
-    } else {
-        cards = append(cards, card)
+    if !exists {
+				lastSectionIndex := len(sections)-1
+        lastSection := sections[lastSectionIndex]
+        lastSection.Cards = append(lastSection.Cards, card)
+				sections[lastSectionIndex] = lastSection
     }
 
-    if err_write := WriteCards(cardsFilename, cards); err_write != nil {
+    if err_write := WriteCards(cardsFilename, sections); err_write != nil {
         return err_write
     }
     return nil
 }
 
-func ReadCards(cardsFilename string) (cards []Card, err error) {
+func ReadCards(cardsFilename string) (sections []CardSection, err error) {
     // If the file does not exists, return empty set
     if _, err := os.Stat(cardsFilename); errors.Is(err, os.ErrNotExist) {
-        return make([]Card, 0), nil
+				defaultSection := CardSection{
+            Title: "Misc",
+            Cards: make([]Card, 0),
+				}
+        return []CardSection{defaultSection}, nil
     }
 
     // Read the cards file
@@ -304,13 +320,13 @@ func ReadCards(cardsFilename string) (cards []Card, err error) {
     }
 
     // Unmarshal
-    if err_unmarshal := yaml.Unmarshal(cardsFile, &cards); err_unmarshal != nil {
+    if err_unmarshal := yaml.Unmarshal(cardsFile, &sections); err_unmarshal != nil {
         return nil, err_unmarshal
     }
-    return cards, nil
+    return sections, nil
 }
 
-func WriteCards(cardsFilename string, cards []Card) (err error) {
+func WriteCards(cardsFilename string, sections []CardSection) (err error) {
     file, err_open := os.OpenFile(cardsFilename, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0644)
     if err_open != nil {
         return err_open
@@ -319,7 +335,7 @@ func WriteCards(cardsFilename string, cards []Card) (err error) {
 
     enc := yaml.NewEncoder(file)
 
-    err_encode := enc.Encode(cards)
+    err_encode := enc.Encode(sections)
     if err_encode != nil {
         return err_encode
     }
